@@ -1,0 +1,44 @@
+Thermal YOLO ONNX Specifications
+=================================
+File: /home/daksh/thermal/models/thermal_human_yolo.onnx
+Size: 10.01 MB
+
+Input:
+  Name:        images
+  Shape:       [1, 1, 640, 640]
+  Channels:    1 (single-channel thermal grayscale)
+  Dtype:       float32
+  Value range: [0.0, 1.0]  (normalize by dividing pixel by 255.0)
+  
+Preprocessing:
+  1. Capture BGR frame from thermal camera
+  2. Convert BGR → GRAY: gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+  3. For black-hot mode: gray = 255 - gray
+  4. Resize: img = cv2.resize(gray, (640, 640))
+  5. Add batch+channel dims: tensor = gray[None, None, :, :] / 255.0
+  6. dtype: float32
+
+Output:
+  Name:  output0
+  Shape: [1, 7, 8400]   (4 bbox + 3 class scores)
+  
+  Decode:
+    predictions = output0[0].T   # shape [8400, 7]
+    boxes = predictions[:, :4]   # cx, cy, w, h (normalized 0..1)
+    scores = predictions[:, 4:]  # class confidence scores
+  
+  Post-processing (external):
+    1. conf_threshold = 0.25
+    2. Filter by max_score > conf_threshold
+    3. Convert cx,cy,w,h → x1,y1,x2,y2 (pixel coords)
+    4. Apply NMS (IoU threshold = 0.45)
+    5. Draw boxes
+
+Classes (3): ['person', 'bicycle', 'car']
+Classes: {'person': 0, 'bicycle': 1, 'car': 2}
+
+ONNX Opset: 12
+NMS: External (NOT in graph — Hailo compatible)
+Dynamic shapes: False
+
+Hailo compatibility: YES (with external NMS + static shape)

@@ -1,0 +1,25 @@
+# Python / Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Datasets and Video Files
+dataset/
+*.mp4
+
+# Environments
+.env
+.venv/
+venv/
+ENV/
+
+# PyTorch / Training runs temp files
+runs/*.tmp
+*.log
+.DS_Store
+
+# IDE / Editor
+.idea/
+.vscode/
+*.swp
