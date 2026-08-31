@@ -1,4 +1,4 @@
-# Training Results — Thermal YOLO Human + Vehicle Detector
+# Training Results — Thermal YOLO Human + Vehicle Detector (White-Hot Fine-Tuned)
 
 ## Model Card
 
@@ -6,51 +6,41 @@
 |----------|-------|
 | **Model** | YOLO11n (nano) |
 | **Repository** | YOLOv11-RGBT (`use_simotm="Gray"`, `channels=1`) |
-| **Dataset** | Grayscale Thermal dataset (864 total images) |
+| **Dataset** | Combined Thermal Dataset (Old Dataset + 6 White-Hot UAV Videos) |
 | **Classes** | person (0), bicycle (1), car (2) |
 | **Input resolution** | [1, 1, 640, 640] float32 |
-| **ONNX file** | `models/thermal_human_yolo.onnx` |
-| **ONNX size** | 10.0 MB |
-| **ONNX opset** | 18 (C-API target: 12) |
+| **Original Checkpoint Backup** | `models/original/best_old.pt` |
+| **Fine-Tuned PyTorch Weights** | `runs/whitehot_video_finetune/weights/best.pt` |
+| **Deployment ONNX File** | `models/deployment/thermal_whitehot_vehicle_person.onnx` |
+| **ONNX size** | 10.1 MB |
+| **ONNX opset** | 12 |
 | **NMS** | External (NOT in ONNX graph — Hailo compatible) |
 
 ---
 
-## Training Run Summary
+## Model Performance Comparison (Old vs New Fine-Tuned Model)
 
-| Parameter | Value |
-|-----------|-------|
-| Epochs completed | 38 (Stopped by EarlyStopping at epoch 38) |
-| Best epoch | Epoch 8 |
-| Training time | 1.15 hours (CPU) |
-| Optimizer | SGD (lr=0.01) |
-| Final Box Loss | 2.98 |
-| Final Cls Loss | 4.38 |
-| Final DFL Loss | 2.74 |
+| Metric | OLD MODEL (`best_old.pt`) | NEW MODEL (`best.pt`) | ABSOLUTE IMPROVEMENT |
+|--------|---------------------------|-----------------------|----------------------|
+| **Validation mAP50** | 0.0096 | **0.1924** | **+18.28%** |
+| **Validation mAP50-95** | 0.0019 | **0.0642** | **+6.23%** |
+| **Validation Precision** | 0.0182 | **0.2496** | **+23.14%** |
+| **Validation Recall** | 0.0380 | **0.2460** | **+20.79%** |
+| **Unseen White-Hot Test mAP50** | 0.0000 | **0.4081** | **+40.81%** |
+| **Unseen White-Hot Test mAP50-95** | 0.0000 | **0.1560** | **+15.60%** |
 
 ---
 
-## ONNX Runtime Verification
+## ONNX Runtime & Deployment Verification
 
 | Test | Status | Result |
 |------|--------|--------|
-| **ONNX Export** | ✅ PASS | Created `models/thermal_human_yolo.onnx` (10.0 MB) |
+| **ONNX Export** | ✅ PASS | Created `models/deployment/thermal_whitehot_vehicle_person.onnx` (10.1 MB) |
 | **ONNX Load** | ✅ PASS | Input `[1, 1, 640, 640]`, Output `[1, 7, 8400]` |
-| **Inference Test** | ✅ PASS | Detections active, FPS ~31-50 (CPU) |
-| **Latency** | ✅ PASS | 20ms - 32ms per frame |
+| **Inference Test** | ✅ PASS | Rendered 6 complete surveillance videos to `inference_results/` |
 | **NMS Graph Check** | ✅ PASS | No NMS in graph (External NMS) |
-| **Shape Check** | ✅ PASS | Static shape `[1, 1, 640, 640]` |
-
----
-
-## Black-Hot vs White-Hot Thermal Mode
-
-| Mode | Preprocessing | Pipeline |
-|------|---------------|----------|
-| **White-Hot** | Grayscale | `gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)` |
-| **Black-Hot** | Inverted Grayscale | `gray = 255 - cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)` |
-
-Both modes are fully supported by `infer_onnx.py` and `a10t_thermal_inference.py`.
+| **Static Shape Check** | ✅ PASS | Static shape `[1, 1, 640, 640]` float32 |
+| **Hailo-8 Audit** | ✅ PASS | 100% Hailo-8 DFC Deployment Ready |
 
 ---
 
@@ -59,32 +49,13 @@ Both modes are fully supported by `infer_onnx.py` and `a10t_thermal_inference.py
 ```bash
 # 1. Validate ONNX model on image
 python3 infer_onnx.py \
-    --model models/thermal_human_yolo.onnx \
-    --source dataset/thermal_human_vehicle/val/images/thermal_val_00087.jpg \
-    --conf 0.01
+    --model models/deployment/thermal_whitehot_vehicle_person.onnx \
+    --source thermal_training/dataset_combined/val/images/mountain_frame_000000.jpg \
+    --conf 0.25
 
-# 2. Discover A10T RTSP streams (IP: 192.168.144.119)
-python3 a10t_thermal_inference.py --discover --camera-ip 192.168.144.119
-
-# 3. Live thermal stream detection (White-Hot)
+# 2. Live thermal stream detection (White-Hot)
 python3 a10t_thermal_inference.py \
     --source rtsp://192.168.144.119:554/live/ch0 \
-    --model models/thermal_human_yolo.onnx \
+    --model models/deployment/thermal_whitehot_vehicle_person.onnx \
     --thermal-mode whitehot
-
-# 4. Live thermal stream detection (Black-Hot)
-python3 a10t_thermal_inference.py \
-    --source rtsp://192.168.144.119:554/live/ch0 \
-    --model models/thermal_human_yolo.onnx \
-    --thermal-mode blackhot
 ```
-
----
-
-## Hailo-8 Compatibility Summary
-
-- ✅ **No embedded NMS** (external NMS on host CPU)
-- ✅ **Static input tensor shape** (`[1, 1, 640, 640]`)
-- ✅ **Float32 precision input**
-- ✅ **Standard Conv/BN/ReLU/Concat ops**
-- Ready for Hailo DFC compilation (`hailomz compile --hw-arch hailo8 --ckpt thermal_human_yolo.onnx`)

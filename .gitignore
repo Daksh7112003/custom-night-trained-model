@@ -4,20 +4,30 @@ __pycache__/
 *$py.class
 *.so
 
-# Datasets and Video Files
+# Datasets and Large Media Files
 dataset/
 *.mp4
+*.mov
+*.avi
+inference_results/
+dataset_preview/
+results/
+thermal_training/extracted_700_frames/
+thermal_training/filtered_frames/
+thermal_training/extracted_frames/
+thermal_training/dataset_combined/
+thermal_training/annotations/
+
+# Training runs & check-points
+runs/
+*.log
+.DS_Store
 
 # Environments
 .env
 .venv/
 venv/
 ENV/
-
-# PyTorch / Training runs temp files
-runs/*.tmp
-*.log
-.DS_Store
 
 # IDE / Editor
 .idea/

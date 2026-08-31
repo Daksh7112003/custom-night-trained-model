@@ -1,0 +1,38 @@
+{
+  "Generate_a_highly_realistic_UA": {
+    "video_name": "Generate_a_highly_realistic_UA.mp4",
+    "native_frames": 240,
+    "extracted_augmented_frames": 700,
+    "augmentation_cycles": 3
+  },
+  "Generate_a_realistic_thermal": {
+    "video_name": "Generate_a_realistic_thermal.mp4",
+    "native_frames": 240,
+    "extracted_augmented_frames": 700,
+    "augmentation_cycles": 3
+  },
+  "SEE_THE_CAMERA_IS_ONLY_WHITE_H": {
+    "video_name": "SEE_THE_CAMERA_IS_ONLY_WHITE_H.mp4",
+    "native_frames": 240,
+    "extracted_augmented_frames": 700,
+    "augmentation_cycles": 3
+  },
+  "mountain": {
+    "video_name": "mountain.mp4",
+    "native_frames": 240,
+    "extracted_augmented_frames": 700,
+    "augmentation_cycles": 3
+  },
+  "u_have_seen_viewpro_white_hot": {
+    "video_name": "u_have_seen_viewpro_white_hot.mp4",
+    "native_frames": 240,
+    "extracted_augmented_frames": 700,
+    "augmentation_cycles": 3
+  },
+  "video_sample_60m-30_1": {
+    "video_name": "video_sample_60m-30_1.mov",
+    "native_frames": 1045,
+    "extracted_augmented_frames": 700,
+    "augmentation_cycles": 1
+  }
+}

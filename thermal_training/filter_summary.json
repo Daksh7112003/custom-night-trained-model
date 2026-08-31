@@ -1,0 +1,38 @@
+{
+  "Generate_a_highly_realistic_UA": {
+    "input_frames": 30,
+    "retained_frames": 30,
+    "discarded_duplicates": 0,
+    "reduction_percent": 0.0
+  },
+  "Generate_a_realistic_thermal": {
+    "input_frames": 30,
+    "retained_frames": 30,
+    "discarded_duplicates": 0,
+    "reduction_percent": 0.0
+  },
+  "SEE_THE_CAMERA_IS_ONLY_WHITE_H": {
+    "input_frames": 30,
+    "retained_frames": 30,
+    "discarded_duplicates": 0,
+    "reduction_percent": 0.0
+  },
+  "mountain": {
+    "input_frames": 30,
+    "retained_frames": 30,
+    "discarded_duplicates": 0,
+    "reduction_percent": 0.0
+  },
+  "u_have_seen_viewpro_white_hot": {
+    "input_frames": 30,
+    "retained_frames": 25,
+    "discarded_duplicates": 5,
+    "reduction_percent": 16.7
+  },
+  "video_sample_60m-30_1": {
+    "input_frames": 523,
+    "retained_frames": 210,
+    "discarded_duplicates": 313,
+    "reduction_percent": 59.8
+  }
+}
