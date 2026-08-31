@@ -136,13 +136,26 @@ def annotate_carefully():
 
             # Pass 1: Deep YOLO detector for vehicles & clear persons
             pass1_boxes = []
-            results = detector(img, conf=0.15, verbose=False)
+            results = detector(img, conf=0.18, verbose=False)
             for box in results[0].boxes:
                 raw_cls = int(box.cls[0])
                 if raw_cls in COCO_TO_TARGET:
                     t_cls = COCO_TO_TARGET[raw_cls]
                     conf = float(box.conf[0])
                     x1, y1, x2, y2 = map(int, box.xyxy[0])
+                    bw_box = x2 - x1
+                    bh_box = y2 - y1
+                    box_area = bw_box * bh_box
+                    norm_area = box_area / float(w * h)
+
+                    # Filter out Building Rooftops & Hot Roof Structures from 'car'
+                    # Rooftops are abnormally large (norm_area > 0.04) or excessively wide/tall (bw > 0.28*w or bh > 0.28*h)
+                    if t_cls == 2:
+                        if norm_area > 0.04 or bw_box > 0.28 * w or bh_box > 0.28 * h:
+                            continue  # Ignore rooftop / building thermal signatures
+                        if 0.85 <= (bh_box / float(bw_box)) <= 1.20 and box_area > 12000:
+                            continue  # Ignore large square building roof blocks
+
                     pass1_boxes.append((t_cls, x1, y1, x2, y2, conf))
 
             # Pass 2: High-resolution thermal contrast analyzer for small human silhouettes
